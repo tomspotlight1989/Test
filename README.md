@@ -39,18 +39,53 @@ narrative guide, and saves it to `guides/<topic-slug>.md`. The full
 step-by-step contract is in
 [`.claude/skills/uk-energy-last30days/SKILL.md`](.claude/skills/uk-energy-last30days/SKILL.md).
 
+## URL status scanner
+
+A second skill checks any website for broken URLs, server errors and
+redirect problems, and reports which pages link to them. Python 3.9+,
+no dependencies:
+
+```
+/url-status-scanner https://example.com/
+```
+
+Or run it directly; CSV and JSON results land in the git-ignored `results/`
+folder:
+
+```bash
+python3 .claude/skills/url-status-scanner/scan_urls.py https://example.com/ --out results/example.com
+```
+
+See [`.claude/skills/url-status-scanner/README.md`](.claude/skills/url-status-scanner/README.md)
+for options and output files. It is an adaptation of
+[jakezward/seo-audit-skill](https://github.com/jakezward/seo-audit-skill),
+licensed CC BY-NC-SA 4.0 (see its `ATTRIBUTION.md` and `LICENSE`).
+
 ## Repo layout
 
 ```
+.claude/skills/url-status-scanner/
+  SKILL.md              Instructions Claude follows for a scan
+  scan_urls.py          The scanner (standard library only)
+  test_scan_urls.py     Local fixture tests
 .claude/skills/uk-energy-last30days/
   SKILL.md              Instructions Claude follows when the skill runs
   scripts/               The research pipeline (fetch → dedupe → score)
   docs/                  Source list and credential setup
   tests/                 pytest suite (mocked HTTP, no live network needed)
 guides/                  Generated research guides land here
+results/                 Scanner output (git-ignored)
 ```
 
 ## Running the tests
+
+URL scanner (no setup needed):
+
+```bash
+python3 -m unittest discover -s .claude/skills/url-status-scanner -p 'test_*.py' -v
+```
+
+UK energy skill:
 
 ```bash
 cd .claude/skills/uk-energy-last30days
